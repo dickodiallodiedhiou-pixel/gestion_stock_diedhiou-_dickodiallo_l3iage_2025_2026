@@ -84,12 +84,17 @@ public class ProduitServiceImpl implements ProduitService {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
-            Optional<Produit> produitOptional = findById(id);
-            if(produitOptional.isPresent()) em.remove(produitOptional);
+            // Récupération de l'entité directement dans la même instance d'EntityManager
+            Produit produit = em.find(Produit.class, id);
+            if (produit != null) {
+                em.remove(produit); // On passe l'instance de Produit et non l'Optional
+            }
             em.getTransaction().commit();
-        } catch (Exception e){
-            em.getTransaction().rollback();
-            throw new RuntimeException("Erreur lors de la suppression du produit");
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw new RuntimeException("Erreur lors de la suppression du produit", e);
         } finally {
             em.close();
         }

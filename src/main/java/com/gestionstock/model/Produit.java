@@ -2,34 +2,15 @@ package com.gestionstock.model;
 
 import jakarta.persistence.*;
 
-/**
- * @Entity représente une table de la base de données, Hibernate se charge
- * du mapping entre la classe et la table. Ceci indique qu'il s'agit d'une entité JPA
- *
- * @Table(name = "produits"): représente le nom SQL de la table au niveau de la
- * base de données si on utilise @Entity(name = "produits") seulement on
- * force le nom de la classe à devenir produits au lieu de  Produit
- *
- * @Id identifie l'attribut comme clé primaire de l'entité
- *
- * @GeneratedValue(strategy = GenerationType.IDENTITY): indique du'Hibernate doit laisser la base de données générer
- * la valeur (AUTO_INCREMENT pour MySQL, SERIAL pour PostgreSQL)
- *
- * @Column: personnalise le mapping d'un attribut vers une colonne
- * name : nom de la colonne SQL
- * nullable = false: indique que la colonne ne peut être NULL
- * NB: Si le nom de l'attribut Java correspond au nom de la colonne SQL @Column est optionnel
- *
- * @ManyToOne: Plusieurs Produit pour une seule Categorie
- * @JoinColumn(name = "categorie_id"): indiqu le nom de la colonne de clé étrangère dans la table produits
- */
 @Entity
 @Table(name = "produits")
 public class Produit {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
+    @Column(nullable = false, length = 150)
     private String nom;
 
     @Column(name = "quantite_stock", nullable = false)
@@ -41,7 +22,8 @@ public class Produit {
     @Column(nullable = false)
     private double prix;
 
-    private double prixPromo;
+    @Column(name = "prix_promo", nullable = true)
+    private Double prixPromo; // Utilisation du type Wrapper Double pour gérer la valeur NULL
 
     @ManyToOne
     @JoinColumn(name = "categorie_id")
@@ -54,11 +36,23 @@ public class Produit {
     public Produit() {
     }
 
+    // Constructeur sans prix promo
     public Produit(String nom, int quantiteStock, int quantiteMin, double prix, Categorie categorie, Fournisseur fournisseur) {
         this.nom = nom;
         this.quantiteStock = quantiteStock;
         this.quantiteMin = quantiteMin;
         this.prix = prix;
+        this.categorie = categorie;
+        this.fournisseur = fournisseur;
+    }
+
+    // Constructeur complet avec prix promo
+    public Produit(String nom, int quantiteStock, int quantiteMin, double prix, Double prixPromo, Categorie categorie, Fournisseur fournisseur) {
+        this.nom = nom;
+        this.quantiteStock = quantiteStock;
+        this.quantiteMin = quantiteMin;
+        this.prix = prix;
+        this.prixPromo = prixPromo;
         this.categorie = categorie;
         this.fournisseur = fournisseur;
     }
@@ -101,6 +95,14 @@ public class Produit {
 
     public void setPrix(double prix) {
         this.prix = prix;
+    }
+
+    public Double getPrixPromo() {
+        return prixPromo;
+    }
+
+    public void setPrixPromo(Double prixPromo) {
+        this.prixPromo = prixPromo;
     }
 
     public Categorie getCategorie() {

@@ -3,19 +3,21 @@ package com.gestionstock.controller;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 
-/*
-    -@FXML: Annotation qui connecte un attribut Java à un composant déclaré dans le fichier XML via son fx:id
-    -initialize(): méthode spéciale appelée automatiquement par JavaFx après le chargement du FXML
- */
+import java.net.URL;
+
 public class MainController {
+
     @FXML
     private StackPane contenuPrincipale;
 
     @FXML
-    public void initialize() { afficherDashboard();}
+    public void initialize() {
+        afficherDashboard();
+    }
 
     @FXML
     private void afficherDashboard() {
@@ -40,14 +42,23 @@ public class MainController {
 
     private void chargerVue(String cheminFxml) {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource(cheminFxml)
-            );
+            URL resource = getClass().getResource(cheminFxml);
+            if (resource == null) {
+                throw new IllegalArgumentException("Le fichier FXML est introuvable : " + cheminFxml);
+            }
+
+            FXMLLoader loader = new FXMLLoader(resource);
             Node vue = loader.load();
             contenuPrincipale.getChildren().clear();
             contenuPrincipale.getChildren().add(vue);
-        } catch(Exception e){
-            e.printStackTrace();
+        } catch (Exception e) {
+            e.printStackTrace(); // Utile pour voir le numéro de ligne exact qui plante dans le FXML
+
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Erreur de chargement");
+            alert.setHeaderText("Impossible d'ouvrir la vue");
+            alert.setContentText("Détails : " + (e.getCause() != null ? e.getCause().getMessage() : e.getMessage()));
+            alert.showAndWait();
         }
     }
 }
