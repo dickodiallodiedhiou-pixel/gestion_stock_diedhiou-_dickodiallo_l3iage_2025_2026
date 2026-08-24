@@ -2,38 +2,56 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="560.0" prefWidth="600.0" spacing="15.0"
-      xmlns="http://javafx.com/javafx/26"
-      xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.gestionstock.controller.ProduitController"
->
-    <children>
-        <HBox prefHeight="100.0" prefWidth="200.0" spacing="10.0">
-            <children>
-                <TextField fx:id="champRecherche" onKeyReleased="#rechercherProduits" prefWidth="300.0" promptText="Recheche" />
-                <Button mnemonicParsing="false" onAction="#ajouterProduit" prefWidth="90.0" styleClass="btn-primaire" text="Ajouter" />
-                <Button fx:id="boutonSupprimer" mnemonicParsing="false" onAction="#supprimerProduit" prefWidth="90.0" text="Supprimer" />
-            </children>
-        </HBox>
-        <TableView fx:id="tableProduits" prefWidth="640.0">
-            <columns>
-                <TableColumn fx:id="colonneNom" prefWidth="200.0" text="Nom" />
-                <TableColumn fx:id="colonnePrix" prefWidth="110.0" text="Prix" />
-                <TableColumn fx:id="colonnePrixPromo" prefWidth="110.0" text="Prix Promo" />
-                <TableColumn fx:id="colonneStock" prefWidth="90.0" text="Stock" />
-                <TableColumn fx:id="colonneStockMin" prefWidth="90.0" text="Stock min." />
-                <TableColumn fx:id="colonneCategorie" prefWidth="110.0" text="Categorie" />
-                <TableColumn fx:id="colonneFournisseur" prefWidth="130.0" text="Fournisseur" />
-            </columns>
-        </TableView>
-    </children>
+<VBox prefHeight="600.0" prefWidth="800.0" spacing="15.0" style="-fx-background-color: #edeef0;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.gestionstock.controller.ProduitController">
     <padding>
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
     </padding>
+    <children>
+        <!-- En-tête -->
+        <HBox alignment="CENTER_LEFT" spacing="10.0">
+            <children>
+                <Label text="Gestion des Produits" textFill="#203961">
+                    <font><Font name="System Bold" size="20.0" /></font>
+                </Label>
+                <Region HBox.hgrow="ALWAYS" />
+                <Button mnemonicParsing="false" onAction="#ajouterProduit" style="-fx-background-color: #203961; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;" text="+ Nouveau Produit" />
+            </children>
+        </HBox>
+
+        <!-- Barre de Recherche et Filtres -->
+        <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: white; -fx-padding: 10; -fx-background-radius: 5;">
+            <children>
+                <TextField fx:id="txtRecherche" prefWidth="180.0" promptText="Rechercher par nom..." />
+                <ComboBox fx:id="cmbFiltreCategorie" prefWidth="150.0" promptText="Catégorie" />
+                <ComboBox fx:id="cmbFiltreFournisseur" prefWidth="150.0" promptText="Fournisseur" />
+                <CheckBox fx:id="chkStockBas" mnemonicParsing="false" text="Stock bas uniquement" />
+                <Button mnemonicParsing="false" onAction="#reinitialiserFiltres" text="Réinitialiser" />
+            </children>
+        </HBox>
+
+        <!-- Tableau Produits -->
+        <TableView fx:id="tableProduits" prefHeight="420.0" prefWidth="760.0">
+            <columns>
+                <TableColumn fx:id="colNom" prefWidth="160.0" text="Nom" />
+                <TableColumn fx:id="colPrix" prefWidth="90.0" text="Prix" />
+                <TableColumn fx:id="colPrixPromo" prefWidth="90.0" text="Prix Promo" />
+                <TableColumn fx:id="colStock" prefWidth="75.0" text="Stock" />
+                <TableColumn fx:id="colStockMin" prefWidth="75.0" text="Stock Min" />
+                <TableColumn fx:id="colCategorie" prefWidth="110.0" text="Catégorie" />
+                <TableColumn fx:id="colFournisseur" prefWidth="110.0" text="Fournisseur" />
+                <TableColumn fx:id="colActions" prefWidth="130.0" text="Actions" />
+            </columns>
+        </TableView>
+    </children>
 </VBox>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<HBox spacing="20.0" style="-fx-background-color: #edeef0;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.gestionstock.controller.CategorieController">
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+    </padding>
+    <children>
+        <!-- Formulaire d'ajout / modification -->
+        <VBox prefWidth="320.0" spacing="15.0" style="-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 8;">
+            <children>
+                <Label fx:id="lblTitreForm" text="Nouvelle Catégorie" textFill="#203961">
+                    <font><Font name="System Bold" size="16.0" /></font>
+                </Label>
+
+                <GridPane vgap="10.0">
+                    <children>
+                        <Label text="Nom (*):" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                        <TextField fx:id="txtNom" promptText="Ex: Informatique" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+
+                        <Label text="Description :" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                        <TextArea fx:id="txtDescription" prefHeight="100.0" promptText="Description facultative..." wrapText="true" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                    </children>
+                </GridPane>
+
+                <Label fx:id="lblMessage" textFill="#e74c3c" wrapText="true" />
+
+                <HBox spacing="10.0">
+                    <children>
+                        <Button mnemonicParsing="false" onAction="#enregistrerCategorie" style="-fx-background-color: #203961; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;" text="Enregistrer" />
+                        <Button mnemonicParsing="false" onAction="#reinitialiserFormulaire" text="Annuler" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+
+        <!-- Tableau des catégories -->
+        <VBox prefWidth="500.0" spacing="10.0" HBox.hgrow="ALWAYS">
+            <children>
+                <Label text="Liste des Catégories" textFill="#203961">
+                    <font><Font name="System Bold" size="18.0" /></font>
+                </Label>
+
+                <TableView fx:id="tableCategories" prefHeight="480.0">
+                    <columns>
+                        <TableColumn fx:id="colNom" prefWidth="140.0" text="Nom" />
+                        <TableColumn fx:id="colDescription" prefWidth="180.0" text="Description" />
+                        <TableColumn fx:id="colNbProduits" prefWidth="100.0" text="Nb. Produits" />
+                        <TableColumn fx:id="colActions" prefWidth="120.0" text="Actions" />
+                    </columns>
+                </TableView>
+            </children>
+        </VBox>
+    </children>
+</HBox>
