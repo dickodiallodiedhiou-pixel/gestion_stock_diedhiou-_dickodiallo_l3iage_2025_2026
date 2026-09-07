@@ -15,7 +15,6 @@
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
     </padding>
     <children>
-        <!-- En-tête : Utilisateur connecté & Déconnexion -->
         <HBox alignment="CENTER_LEFT" style="-fx-background-color: white; -fx-padding: 12 20; -fx-background-radius: 8;">
             <children>
                 <VBox>
@@ -33,10 +32,9 @@
             </children>
         </HBox>
 
-        <!-- Cartes statistiques -->
+
         <HBox spacing="10.0">
             <children>
-                <!-- Total Produits -->
                 <VBox prefHeight="75.0" prefWidth="160.0" style="-fx-background-color: white; -fx-background-radius: 8; -fx-padding: 10;">
                     <children>
                         <Label text="Total Produits" textFill="#7f8c8d"><font><Font size="12.0" /></font></Label>
@@ -44,7 +42,6 @@
                     </children>
                 </VBox>
 
-                <!-- Stock Bas -->
                 <VBox prefHeight="75.0" prefWidth="160.0" style="-fx-background-color: white; -fx-background-radius: 8; -fx-padding: 10;">
                     <children>
                         <Label text="Stock Bas" textFill="#7f8c8d"><font><Font size="12.0" /></font></Label>
@@ -52,7 +49,6 @@
                     </children>
                 </VBox>
 
-                <!-- Valeur Totale -->
                 <VBox prefHeight="75.0" prefWidth="180.0" style="-fx-background-color: white; -fx-background-radius: 8; -fx-padding: 10;">
                     <children>
                         <Label text="Valeur du Stock" textFill="#7f8c8d"><font><Font size="12.0" /></font></Label>
@@ -60,7 +56,6 @@
                     </children>
                 </VBox>
 
-                <!-- Mouvements du jour -->
                 <VBox prefHeight="75.0" prefWidth="160.0" style="-fx-background-color: white; -fx-background-radius: 8; -fx-padding: 10;">
                     <children>
                         <Label text="Mouvements (Jour)" textFill="#7f8c8d"><font><Font size="12.0" /></font></Label>
@@ -69,8 +64,6 @@
                 </VBox>
             </children>
         </HBox>
-
-        <!-- Tableau des alertes -->
         <Label text="Produits en Alerte ou Rupture de Stock" textFill="#203961">
             <font><Font name="System Bold" size="15.0" /></font>
         </Label>

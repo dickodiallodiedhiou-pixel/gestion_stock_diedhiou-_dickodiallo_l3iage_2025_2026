@@ -26,6 +26,28 @@ public class FournisseurServiceImpl implements FournisseurService {
 
     @Override
     public void enregistrer(Fournisseur fournisseur) {
+        // Validation du nom
+        if (fournisseur.getNom() == null || fournisseur.getNom().trim().length() < 2) {
+            throw new IllegalArgumentException("Le nom du fournisseur doit contenir au moins 2 caractères.");
+        }
+
+        // Validation du téléphone
+        String tel = fournisseur.getTel();
+        if (tel != null && !tel.trim().isEmpty()) {
+            if (!tel.trim().matches("^(77|78|75|76|70)[0-9]{7}$")) {
+                throw new IllegalArgumentException("Le téléphone doit comporter 9 chiffres et débuter par 77, 78, 75, 76 ou 70.");
+            }
+        }
+
+        //Validation de l'email
+        String email = fournisseur.getEmail();
+        if (email != null && !email.trim().isEmpty()) {
+            if (!email.trim().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
+                throw new IllegalArgumentException("L'adresse email du fournisseur est invalide.");
+            }
+        }
+
+        // Persistance JPA
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();

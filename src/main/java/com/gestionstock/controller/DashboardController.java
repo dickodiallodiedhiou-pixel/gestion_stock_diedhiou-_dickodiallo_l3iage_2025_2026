@@ -2,7 +2,10 @@ package com.gestionstock.controller;
 
 import com.gestionstock.model.Categorie;
 import com.gestionstock.model.Produit;
+import com.gestionstock.model.enums.TypeMouvement;
 import com.gestionstock.model.Utilisateur;
+import com.gestionstock.service.MouvementService;
+import com.gestionstock.service.MouvementServiceImpl;
 import com.gestionstock.service.ProduitService;
 import com.gestionstock.service.ProduitServiceImpl;
 import com.gestionstock.util.UserSession;
@@ -19,6 +22,9 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 
 import java.text.NumberFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Locale;
 
@@ -37,6 +43,7 @@ public class DashboardController {
     @FXML private TableColumn<Produit, String> colCategorie;
 
     private final ProduitService produitService = new ProduitServiceImpl();
+    private final MouvementService mouvementService = new MouvementServiceImpl();
 
     @FXML
     public void initialize() {
@@ -63,8 +70,11 @@ public class DashboardController {
         });
     }
 
-    private void chargerDonnees() {
-        // 1. Statistiques calculées depuis la BDD
+    /**
+     * Méthode publique pour permettre de rafraîchir le dashboard depuis MainController
+     */
+    public void chargerDonnees() {
+        // statistiques calculé depuis la BDD
         long totalProduits = produitService.countTotalProduits();
         long stockBasCount = produitService.countStockBas();
         Double valeurTotale = produitService.getValeurTotaleStock();
@@ -72,14 +82,18 @@ public class DashboardController {
         lblTotalProduits.setText(String.valueOf(totalProduits));
         lblStockBas.setText(String.valueOf(stockBasCount));
 
-        // Formatage en FCFA / Devise
+        // formatage en FCFA / Devise
         NumberFormat fmt = NumberFormat.getCurrencyInstance(new Locale("fr", "SN"));
         lblValeurStock.setText(fmt.format(valeurTotale));
 
-        // Valeur temporaire pour les mouvements du jour avant création de l'entité Mouvement
-        lblMouvementsJour.setText("0");
+        // compter les mouvements du jour réels
+        LocalDateTime debutJournee = LocalDate.now().atStartOfDay();
+        LocalDateTime finJournee = LocalDate.now().plusDays(1).atStartOfDay();
 
-        // 2. Alertes Stock Bas (quantiteStock <= quantiteMin)
+        int totalMouvementsJour = mouvementService.findWithFilters(null, debutJournee, finJournee).size();
+        lblMouvementsJour.setText(String.valueOf(totalMouvementsJour));
+
+        // alerte stock bas
         List<Produit> alertes = produitService.findByStockBas();
         tableStockBas.setItems(FXCollections.observableArrayList(alertes));
     }

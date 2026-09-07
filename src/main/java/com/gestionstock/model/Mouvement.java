@@ -5,10 +5,6 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-/**
- * @Enumerated(EnumType.STRING): Stocke la valeur textuelle ("ENTRE", "SORTIE") en base plutôt que
- * l'ordinal, ce qui reste lisible et robuste si l'ordre de l'enum change plus tard
- */
 @Entity
 @Table(name = "mouvements")
 public class Mouvement {
@@ -21,7 +17,7 @@ public class Mouvement {
     private Produit produit;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "type")
     private TypeMouvement type;
 
     @Column(nullable = false)
@@ -31,6 +27,11 @@ public class Mouvement {
 
     @Column(name = "date_mouvement")
     private LocalDateTime dateMouvement;
+
+    // ajout de la relation avec Utilisateur
+    @ManyToOne
+    @JoinColumn(name = "utilisateur_id")
+    private Utilisateur utilisateur;
 
     public Mouvement() {
     }
@@ -89,5 +90,27 @@ public class Mouvement {
 
     public void setDateMouvement(LocalDateTime dateMouvement) {
         this.dateMouvement = dateMouvement;
+    }
+
+
+    public Utilisateur getUtilisateur() {
+        return utilisateur;
+    }
+
+    public void setUtilisateur(Utilisateur utilisateur) {
+        this.utilisateur = utilisateur;
+    }
+
+    @Override
+    public String toString() {
+        return "Mouvement{" +
+                "id=" + id +
+                ", produit=" + produit +
+                ", type=" + type +
+                ", quantite=" + quantite +
+                ", motif='" + motif + '\'' +
+                ", dateMouvement=" + dateMouvement +
+                ", utilisateur=" + utilisateur +
+                '}';
     }
 }

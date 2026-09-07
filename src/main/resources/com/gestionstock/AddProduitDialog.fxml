@@ -1,56 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DialogPane?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
-<VBox prefWidth="450.0" spacing="15.0" style="-fx-background-color: white;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.gestionstock.controller.AddProduitDialogController">
-    <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-    </padding>
-    <children>
-        <Label fx:id="lblTitre" text="Ajouter un Produit" textFill="#203961">
-            <font><Font name="System Bold" size="18.0" /></font>
-        </Label>
+<DialogPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.gestionstock.controller.AddProduitDialogController"
+            prefWidth="450.0">
+    <content>
+        <GridPane vgap="10.0" hgap="10.0">
+            <padding>
+                <Insets top="15.0" right="15.0" bottom="15.0" left="15.0"/>
+            </padding>
 
-        <GridPane hgap="10.0" vgap="12.0">
-            <children>
-                <Label text="Nom :" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                <TextField fx:id="txtNom" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+            <Label text="Nom :" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtNom" promptText="Nom du produit" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
-                <Label text="Prix (FCFA) :" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                <TextField fx:id="txtPrix" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <Label text="Catégorie :" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbCategorie" promptText="Sélectionner" maxWidth="1e30" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
-                <Label text="Prix Promo :" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-                <TextField fx:id="txtPrixPromo" promptText="Optionnel" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+            <Label text="Fournisseur :" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbFournisseur" promptText="Sélectionner" maxWidth="1e30" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
-                <Label text="Quantité Stock :" GridPane.columnIndex="0" GridPane.rowIndex="3" />
-                <TextField fx:id="txtQuantiteStock" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+            <Label text="Prix (FCFA) :" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtPrix" promptText="Ex: 1500" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
-                <Label text="Quantité Min :" GridPane.columnIndex="0" GridPane.rowIndex="4" />
-                <TextField fx:id="txtQuantiteMin" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+            <Label text="Prix Promo (FCFA) :" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtPrixPromo" promptText="Optionnel" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
-                <Label text="Catégorie :" GridPane.columnIndex="0" GridPane.rowIndex="5" />
-                <ComboBox fx:id="cmbCategorie" prefWidth="250.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+            <Label text="Quantité Stock :" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtQuantiteStock" promptText="Ex: 10" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
 
-                <Label text="Fournisseur :" GridPane.columnIndex="0" GridPane.rowIndex="6" />
-                <ComboBox fx:id="cmbFournisseur" prefWidth="250.0" GridPane.columnIndex="1" GridPane.rowIndex="6" />
-            </children>
+            <Label text="Quantité Min :" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtQuantiteMin" promptText="Ex: 2" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+            <Label fx:id="lblErreur" textFill="RED" GridPane.rowIndex="7" GridPane.columnIndex="0" GridPane.columnSpan="2"/>
         </GridPane>
-
-        <Label fx:id="lblErreur" textFill="#e74c3c" wrapText="true" />
-
-        <HBox alignment="CENTER_RIGHT" spacing="10.0">
-            <children>
-                <Button mnemonicParsing="false" onAction="#annuler" text="Annuler" />
-                <Button mnemonicParsing="false" onAction="#enregistrer" style="-fx-background-color: #203961; -fx-text-fill: white; -fx-font-weight: bold;" text="Enregistrer" />
-            </children>
-        </HBox>
-    </children>
-</VBox>
+    </content>
+</DialogPane>

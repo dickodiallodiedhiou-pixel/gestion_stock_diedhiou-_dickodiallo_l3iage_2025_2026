@@ -41,10 +41,10 @@ public class LoginController {
         Optional<Utilisateur> utilisateurOpt = utilisateurService.authentifier(email, motDePasse);
 
         if (utilisateurOpt.isPresent()) {
-            // Enregistrement de l'utilisateur dans la session globale
+            // on enregistre l'utilisateur dans la session
             UserSession.getInstance().setUtilisateurConnecte(utilisateurOpt.get());
 
-            // Redirection vers le tableau de bord principal
+            // ouvre le tableau de bord
             ouvrirFenetrePrincipale();
         } else {
             lblErreur.setText("Email ou mot de passe incorrect (ou compte inactif).");
@@ -57,7 +57,6 @@ public class LoginController {
             seConnecter();
         }
     }
-
     private void ouvrirFenetrePrincipale() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/gestionstock/main.fxml"));

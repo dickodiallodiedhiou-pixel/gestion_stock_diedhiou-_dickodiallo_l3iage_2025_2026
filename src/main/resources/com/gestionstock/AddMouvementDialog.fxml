@@ -1,14 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="$CONTROLLER_NAME$"
-            prefHeight="400.0" prefWidth="600.0" >
+<VBox spacing="12.0" prefWidth="440.0" xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.gestionstock.controller.AddMouvementDialogController">
 
-</AnchorPane>
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <Label text="Nouveau Mouvement de Stock" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+    <Label fx:id="lblErreur" textFill="RED" wrapText="true"/>
+
+    <GridPane vgap="12.0" hgap="10.0">
+        <columnConstraints>
+            <ColumnConstraints minWidth="130.0"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <Label text="Produit :" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cmbProduit" promptText="Rechercher ou sélectionner..." maxWidth="1e30" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Type de mouvement :" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <HBox spacing="15.0" alignment="CENTER_LEFT" GridPane.rowIndex="1" GridPane.columnIndex="1">
+
+            <RadioButton fx:id="rbEntree" text="Entrée"  selected="true"/>
+            <RadioButton fx:id="rbSortie" text="Sortie" />
+        </HBox>
+
+        <Label text="Quantité :" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtQuantite" promptText="Ex: 5" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+        <Label text="Aperçu du stock :" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <Label fx:id="lblApercuStock" text="Actuel: - | Résultant: -" style="-fx-font-weight: bold; -fx-text-fill: #2c3e50;" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+        <Label text="Motif :" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <TextArea fx:id="txtMotif" promptText="Ex: Vente, perte, casse, ajustement..." prefRowCount="3" wrapText="true" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <HBox spacing="10.0" alignment="CENTER_RIGHT">
+        <padding>
+            <Insets top="10"/>
+        </padding>
+        <Button text="Annuler" onAction="#annuler" prefWidth="100"/>
+        <Button text="Enregistrer" onAction="#valider" style="-fx-background-color: #2c3e50; -fx-text-fill: white;" prefWidth="100"/>
+    </HBox>
+</VBox>

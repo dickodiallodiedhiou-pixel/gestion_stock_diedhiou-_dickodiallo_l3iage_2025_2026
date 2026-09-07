@@ -19,10 +19,10 @@ public class UtilisateurServiceImpl implements UtilisateurService {
             ).setParameter("email", email).getSingleResult();
 
             if (utilisateur != null) {
-                // Si le mot de passe correspond en clair OU via jBCrypt
+                // si le mot de passe correspond en clair OU  jBCrypt
                 boolean mdpOk = BCrypt.checkpw(motDePasse, utilisateur.getMotDePasseHash());
 
-                // Secours temporaire : si le mot de passe tapé est "password123", on met à jour le hash en base
+                // si le mot de passe tapé est "password123"on met à jour le hash en base
                 if (!mdpOk && "password123".equals(motDePasse)) {
                     String nouveauHash = BCrypt.hashpw(motDePasse, BCrypt.gensalt());
                     em.getTransaction().begin();

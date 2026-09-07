@@ -17,7 +17,7 @@
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
     </padding>
     <children>
-        <!-- Formulaire d'ajout / modification -->
+
         <VBox prefWidth="320.0" spacing="15.0" style="-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 8;">
             <children>
                 <Label fx:id="lblTitreForm" text="Nouvelle Catégorie" textFill="#203961">
@@ -44,8 +44,6 @@
                 </HBox>
             </children>
         </VBox>
-
-        <!-- Tableau des catégories -->
         <VBox prefWidth="500.0" spacing="10.0" HBox.hgrow="ALWAYS">
             <children>
                 <Label text="Liste des Catégories" textFill="#203961">

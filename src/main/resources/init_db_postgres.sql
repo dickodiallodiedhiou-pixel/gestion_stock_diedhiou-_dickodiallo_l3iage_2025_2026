@@ -65,7 +65,10 @@ INSERT INTO fournisseurs(nom, email, tel) VALUES
                                               ('TechPro SARL', 'contact@techpro.sn', '+221 77 100 00 01'),
                                               ('MeubleAfrik', 'contact@meubleafrik.sn', '+221 77 200 00 01');
 
-
+INSERT INTO utilisateurs (email, nom, mot_de_passe_hash, role, actif) VALUES
+                                                                          ('admin@gestionstock.com', 'Administrateur', '$2a$10$8.UnVuG9HHgffUDAlk8qfOUVGkqRzgVym5pLcbY9T.7R.B5u4X3tK', 'ADMIN', true),
+                                                                          ('gestionnaire@gestionstock.com', 'Gestionnaire Stock', '$2a$10$8.UnVuG9HHgffUDAlk8qfOUVGkqRzgVym5pLcbY9T.7R.B5u4X3tK', 'GESTIONNAIRE', true)
+    ON CONFLICT (email) DO NOTHING;
 
 
 

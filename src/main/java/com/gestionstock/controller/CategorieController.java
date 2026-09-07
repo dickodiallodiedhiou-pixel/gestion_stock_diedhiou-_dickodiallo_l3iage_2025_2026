@@ -10,7 +10,9 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
-
+import com.gestionstock.model.Utilisateur;
+import com.gestionstock.model.enums.RoleUtilisateur;
+import com.gestionstock.util.UserSession;
 public class CategorieController {
 
     @FXML private Label lblTitreForm;
@@ -37,12 +39,10 @@ public class CategorieController {
         colNom.setCellValueFactory(new PropertyValueFactory<>("nom"));
         colDescription.setCellValueFactory(new PropertyValueFactory<>("description"));
 
-        // Calcul du nombre de produits rattachés via JPA
         colNbProduits.setCellValueFactory(d ->
                 new SimpleLongProperty(categorieService.countProduitsRattaches(d.getValue().getId())).asObject()
         );
 
-        // Boutons Éditer / Supprimer dans le tableau
         colActions.setCellFactory(param -> new TableCell<>() {
             private final Button btnEdit = new Button("Edit");
             private final Button btnSuppr = new Button("Suppr");
@@ -59,7 +59,16 @@ public class CategorieController {
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
-                setGraphic(empty ? null : container);
+                if (empty) {
+                    setGraphic(null);
+                } else {
+                    // Seul ADMIN peut voir et cliquer sur Supprimer
+                    boolean isAdmin = UserSession.getInstance().getUtilisateurConnecte() != null
+                            && UserSession.getInstance().getUtilisateurConnecte().getRole() == RoleUtilisateur.ADMIN;
+                    btnSuppr.setVisible(isAdmin);
+                    btnSuppr.setManaged(isAdmin);
+                    setGraphic(container);
+                }
             }
         });
     }
@@ -102,7 +111,9 @@ public class CategorieController {
 
     private void supprimerCategorie(Categorie c) {
         long nbProduits = categorieService.countProduitsRattaches(c.getId());
-
+        if (UserSession.getInstance().getUtilisateurConnecte().getRole() != RoleUtilisateur.ADMIN) {
+            throw new SecurityException("Opération interdite : seul un administrateur peut supprimer un produit.");
+        }
         // Contrôle de sécurité avant suppression
         if (nbProduits > 0) {
             Alert alert = new Alert(Alert.AlertType.ERROR);

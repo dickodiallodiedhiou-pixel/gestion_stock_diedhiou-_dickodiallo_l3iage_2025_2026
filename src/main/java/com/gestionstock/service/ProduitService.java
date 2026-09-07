@@ -19,5 +19,6 @@ public interface ProduitService {
     Double getValeurTotaleStock();
     void enregistrer(Produit produit);
     void modifier(Produit produit);
+    void save(Produit produit);
     void supprimer(int id); // ou Long selon le type dans Produit
 }

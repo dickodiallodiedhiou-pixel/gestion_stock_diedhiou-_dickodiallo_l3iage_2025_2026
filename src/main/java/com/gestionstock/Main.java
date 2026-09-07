@@ -21,7 +21,6 @@ public class Main extends Application {
 
         Scene scene = new Scene(loader.load(), 400, 450);
 
-        // Conservation de votre feuille de style CSS
         if (getClass().getResource("/com/gestionstock/style.css") != null) {
             scene.getStylesheets().add(
                     getClass().getResource("/com/gestionstock/style.css").toExternalForm()

@@ -1,14 +1,83 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="$CONTROLLER_NAME$"
-            prefHeight="400.0" prefWidth="600.0" >
+<VBox prefHeight="637.0" prefWidth="1226.0" spacing="15.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.gestionstock.controller.StatistiquesController">
+    <padding>
+        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+    </padding>
 
-</AnchorPane>
+    <HBox alignment="CENTER_LEFT" spacing="15.0">
+        <Label style="-fx-font-size: 20px; -fx-font-weight: bold;" text="Rapports &amp; Statistiques" />
+        <HBox alignment="CENTER_RIGHT" spacing="10.0" HBox.hgrow="ALWAYS">
+            <Label text="Du:" />
+            <DatePicker fx:id="dpDebut" />
+            <Label text="Au:" />
+            <DatePicker fx:id="dpFin" />
+            <Button onAction="#filtrerStatistiques" style="-fx-background-color: #3498db; -fx-text-fill: white;" text="Filtrer" />
+            <Button onAction="#reinitialiserFiltres" style="-fx-background-color: #7f8c8d; -fx-text-fill: white;" text="Réinitialiser" />
+        </HBox>
+    </HBox>
+
+    <GridPane hgap="15.0" vgap="15.0">
+
+        <VBox style="-fx-background-color: #f8f9fa; -fx-border-color: #bdc3c7; -fx-border-radius: 5; -fx-padding: 10;" GridPane.columnIndex="0" GridPane.rowIndex="0">
+            <Label style="-fx-font-size: 12px; -fx-text-fill: #7f8c8d;" text="Valeur Totale du Stock" />
+            <Label fx:id="lblValeurTotaleStock" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" text="0.00 FCFA" />
+        </VBox>
+
+        <VBox style="-fx-background-color: #f8f9fa; -fx-border-color: #bdc3c7; -fx-border-radius: 5; -fx-padding: 10;" GridPane.columnIndex="1" GridPane.rowIndex="0">
+            <Label style="-fx-font-size: 12px; -fx-text-fill: #7f8c8d;" text="Produit le Plus Mouvementé" />
+            <Label fx:id="lblProduitPlusMouvemente" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" text="N/A" />
+        </VBox>
+
+        <VBox style="-fx-background-color: #f8f9fa; -fx-border-color: #bdc3c7; -fx-border-radius: 5; -fx-padding: 10;" GridPane.columnIndex="2" GridPane.rowIndex="0">
+            <Label style="-fx-font-size: 12px; -fx-text-fill: #7f8c8d;" text="Top Catégorie (Valeur)" />
+            <Label fx:id="lblTopCategorie" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" text="N/A" />
+        </VBox>
+
+
+        <VBox style="-fx-background-color: #f8f9fa; -fx-border-color: #bdc3c7; -fx-border-radius: 5; -fx-padding: 10;" GridPane.columnIndex="0" GridPane.rowIndex="1">
+            <Label style="-fx-font-size: 12px; -fx-text-fill: #7f8c8d;" text="Top Fournisseur (Produits)" />
+            <Label fx:id="lblTopFournisseur" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" text="N/A" />
+        </VBox>
+
+        <VBox style="-fx-background-color: #f8f9fa; -fx-border-color: #bdc3c7; -fx-border-radius: 5; -fx-padding: 10;" GridPane.columnIndex="1" GridPane.rowIndex="1">
+            <Label style="-fx-font-size: 12px; -fx-text-fill: #7f8c8d;" text="Ruptures Évitées de Justesse" />
+            <Label fx:id="lblRupturesEvitees" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #e67e22;" text="0" />
+        </VBox>
+      <columnConstraints>
+         <ColumnConstraints />
+         <ColumnConstraints />
+         <ColumnConstraints />
+      </columnConstraints>
+      <rowConstraints>
+         <RowConstraints />
+         <RowConstraints />
+      </rowConstraints>
+    </GridPane>
+    <HBox spacing="15.0" VBox.vgrow="ALWAYS">
+        <BarChart fx:id="chartMouvementsMensuels" title="Entrées vs Sorties par Mois" HBox.hgrow="ALWAYS">
+            <xAxis>
+                <CategoryAxis label="Mois" />
+            </xAxis>
+            <yAxis>
+                <NumberAxis label="Quantité" />
+            </yAxis>
+        </BarChart>
+
+        <PieChart fx:id="chartValeurParCategorie" title="Répartition Valeur Stock par Catégorie" HBox.hgrow="ALWAYS" />
+    </HBox>
+</VBox>

@@ -4,7 +4,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
-import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 
 import java.net.URL;
@@ -48,10 +47,16 @@ public class MainController {
 
             FXMLLoader loader = new FXMLLoader(resource);
             Node vue = loader.load();
+            // on force l'actualisation des données si la vue chargée est le dashboard
+            Object controller = loader.getController();
+            if (controller instanceof DashboardController dashboardController) {
+                dashboardController.chargerDonnees();
+            }
+
             contenuPrincipale.getChildren().clear();
             contenuPrincipale.getChildren().add(vue);
         } catch (Exception e) {
-            e.printStackTrace(); // Utile pour voir le numéro de ligne exact qui plante dans le FXML
+            e.printStackTrace();
 
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Erreur de chargement");
@@ -60,6 +65,7 @@ public class MainController {
             alert.showAndWait();
         }
     }
+
     @FXML
     private void afficherMouvements() {
         chargerVue("/com/gestionstock/mouvements.fxml");
@@ -67,6 +73,6 @@ public class MainController {
 
     @FXML
     private void afficherStatistiques() {
-        chargerVue("/com/gestionstock/statistiques.fxml");
+        chargerVue("/com/gestionstock/StatistiquesView.fxml");
     }
 }

@@ -74,7 +74,26 @@ public class ProduitServiceImpl implements ProduitService {
             em.close();
         }
     }
-
+    @Override
+    public void save(Produit produit) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            if (produit.getId() == 0) {
+                em.persist(produit);
+            } else {
+                em.merge(produit);
+            }
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
     @Override
     public void supprimer(int id) {
         EntityManager em = JPAUtil.getEntityManager();

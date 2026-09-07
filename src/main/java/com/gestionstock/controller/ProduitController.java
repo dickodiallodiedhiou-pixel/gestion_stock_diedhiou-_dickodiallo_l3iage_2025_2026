@@ -18,9 +18,12 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
+import java.io.IOException;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-
+import com.gestionstock.model.Utilisateur;
+import com.gestionstock.model.enums.RoleUtilisateur;
+import com.gestionstock.util.UserSession;
 import java.util.List;
 
 public class ProduitController {
@@ -46,6 +49,7 @@ public class ProduitController {
 
     @FXML
     public void initialize() {
+
         configurerColonnes();
         chargerFiltresComboBox();
         chargerDonnees();
@@ -56,7 +60,6 @@ public class ProduitController {
         colNom.setCellValueFactory(new PropertyValueFactory<>("nom"));
         colPrix.setCellValueFactory(new PropertyValueFactory<>("prix"));
 
-        // Affichage conditionnel Prix Promo
         colPrixPromo.setCellValueFactory(d -> {
             Double promo = d.getValue().getPrixPromo();
             return new SimpleStringProperty((promo != null && promo > 0) ? String.valueOf(promo) : "-");
@@ -70,7 +73,6 @@ public class ProduitController {
         colFournisseur.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().getFournisseur() != null ? d.getValue().getFournisseur().getNom() : "N/A"));
 
-        // Colonne d'actions (Boutons Modifier / Supprimer par ligne)
         colActions.setCellFactory(param -> new TableCell<>() {
             private final Button btnEdit = new Button("Edit");
             private final Button btnSuppr = new Button("Suppr");
@@ -94,7 +96,15 @@ public class ProduitController {
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
-                setGraphic(empty ? null : container);
+                if (empty) {
+                    setGraphic(null);
+                } else {
+                    boolean isAdmin = UserSession.getInstance().getUtilisateurConnecte() != null
+                            && UserSession.getInstance().getUtilisateurConnecte().getRole() == RoleUtilisateur.ADMIN;
+                    btnSuppr.setVisible(isAdmin);
+                    btnSuppr.setManaged(isAdmin);
+                    setGraphic(container);
+                }
             }
         });
     }
@@ -152,36 +162,51 @@ public class ProduitController {
         ouvrirDialog(p);
     }
 
-    private void ouvrirDialog(Produit p) {
+    private void ouvrirDialog(Produit produit) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/gestionstock/AddProduitDialog.fxml"));
-            Parent root = loader.load();
+            DialogPane dialogPane = loader.load();
 
-            AddProduitDialogController ctrl = loader.getController();
-            ctrl.setProduit(p);
+            AddProduitDialogController controller = loader.getController();
+            if (controller == null) return;
 
-            Stage stage = new Stage();
-            stage.setTitle(p == null ? "Nouveau Produit" : "Modifier Produit");
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setScene(new Scene(root));
-            stage.showAndWait();
+            controller.setProduit(produit);
 
-            if (ctrl.estConfirme()) {
-                Produit prodForm = ctrl.getProduit();
-                // Si id est de type int (la valeur par défaut est 0)
-                if (prodForm.getId() == 0) {
-                    produitService.enregistrer(prodForm);
-                } else {
-                    produitService.modifier(prodForm);
+            Dialog<ButtonType> dialog = new Dialog<>();
+            dialog.setDialogPane(dialogPane);
+            dialog.setTitle(produit == null ? "Nouveau Produit" : "Modifier le Produit");
+
+            ButtonType btnOkType = new ButtonType("Enregistrer", ButtonBar.ButtonData.OK_DONE);
+            dialog.getDialogPane().getButtonTypes().addAll(btnOkType, ButtonType.CANCEL);
+
+            // Interception du clic sur Enregistrer pour valider AVANT de fermer la fenêtre
+            Button btnOk = (Button) dialog.getDialogPane().lookupButton(btnOkType);
+            btnOk.addEventFilter(javafx.event.ActionEvent.ACTION, event -> {
+                boolean succes = controller.enregistrer();
+                if (!succes) {
+                    // on bloque la fermeture de la boîte de dialogue si le prix promo est >= prix
+                    event.consume();
                 }
-                chargerDonnees();
-            }
-        } catch (Exception e) {
+            });
+
+            dialog.showAndWait().ifPresent(response -> {
+                if (response == btnOkType) {
+                    chargerDonnees(); // Rafraîchit le TableView uniquement en cas de succès
+                }
+            });
+
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
     private void supprimerProduit(Produit p) {
+        if (UserSession.getInstance().getUtilisateurConnecte().getRole() != RoleUtilisateur.ADMIN) {
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Seul un administrateur peut supprimer un produit.");
+            alert.showAndWait();
+            return;
+        }
+
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Supprimer " + p.getNom() + " ?", ButtonType.YES, ButtonType.NO);
         confirm.showAndWait().ifPresent(res -> {
             if (res == ButtonType.YES) {

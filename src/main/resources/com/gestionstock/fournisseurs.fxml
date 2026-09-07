@@ -16,7 +16,7 @@
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
     </padding>
     <children>
-        <!-- Formulaire d'ajout / modification -->
+
         <VBox prefWidth="320.0" spacing="15.0" style="-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 8;">
             <children>
                 <Label fx:id="lblTitreForm" text="Nouveau Fournisseur" textFill="#203961">
@@ -47,7 +47,6 @@
             </children>
         </VBox>
 
-        <!-- Tableau des fournisseurs -->
         <VBox prefWidth="540.0" spacing="10.0" HBox.hgrow="ALWAYS">
             <children>
                 <Label text="Liste des Fournisseurs" textFill="#203961">

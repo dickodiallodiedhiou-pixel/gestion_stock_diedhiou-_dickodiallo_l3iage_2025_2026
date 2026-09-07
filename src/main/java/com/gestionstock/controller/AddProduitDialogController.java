@@ -3,100 +3,170 @@ package com.gestionstock.controller;
 import com.gestionstock.model.Categorie;
 import com.gestionstock.model.Fournisseur;
 import com.gestionstock.model.Produit;
-import com.gestionstock.util.JPAUtil;
-import jakarta.persistence.EntityManager;
+import com.gestionstock.service.CategorieService;
+import com.gestionstock.service.CategorieServiceImpl;
+import com.gestionstock.service.FournisseurService;
+import com.gestionstock.service.FournisseurServiceImpl;
+import com.gestionstock.service.ProduitService;
+import com.gestionstock.service.ProduitServiceImpl;
+
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
-import javafx.stage.Stage;
-
-import java.util.List;
+import javafx.scene.control.*;
 
 public class AddProduitDialogController {
 
-    @FXML private Label lblTitre;
     @FXML private TextField txtNom;
+    @FXML private ComboBox<Categorie> cmbCategorie;
+    @FXML private ComboBox<Fournisseur> cmbFournisseur;
     @FXML private TextField txtPrix;
     @FXML private TextField txtPrixPromo;
     @FXML private TextField txtQuantiteStock;
     @FXML private TextField txtQuantiteMin;
-    @FXML private ComboBox<Categorie> cmbCategorie;
-    @FXML private ComboBox<Fournisseur> cmbFournisseur;
     @FXML private Label lblErreur;
 
+    private final ProduitService produitService = new ProduitServiceImpl();
+    private final CategorieService categorieService = new CategorieServiceImpl();
+    private final FournisseurService fournisseurService = new FournisseurServiceImpl();
+
     private Produit produit;
-    private boolean confirme = false;
 
     @FXML
     public void initialize() {
-        chargerComboBoxes();
-    }
+        // Chargement des ComboBox
+        cmbCategorie.setItems(FXCollections.observableArrayList(categorieService.findAll()));
+        cmbFournisseur.setItems(FXCollections.observableArrayList(fournisseurService.findAll()));
 
-    private void chargerComboBoxes() {
-        try (EntityManager em = JPAUtil.getEntityManager()) {
-            List<Categorie> cats = em.createQuery("SELECT c FROM Categorie c", Categorie.class).getResultList();
-            List<Fournisseur> fours = em.createQuery("SELECT f FROM Fournisseur f", Fournisseur.class).getResultList();
+        cmbCategorie.setCellFactory(param -> new ListCell<>() {
+            @Override
+            protected void updateItem(Categorie item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : item.getNom());
+            }
+        });
+        cmbCategorie.setButtonCell(cmbCategorie.getCellFactory().call(null));
 
-            cmbCategorie.setItems(FXCollections.observableArrayList(cats));
-            cmbFournisseur.setItems(FXCollections.observableArrayList(fours));
-        }
+        cmbFournisseur.setCellFactory(param -> new ListCell<>() {
+            @Override
+            protected void updateItem(Fournisseur item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "" : item.getNom());
+            }
+        });
+        cmbFournisseur.setButtonCell(cmbFournisseur.getCellFactory().call(null));
+
+        // Application des filtres de saisie numérique dans les champs textuels
+        appliquerValidationNumerique(txtPrix, true);
+        appliquerValidationNumerique(txtPrixPromo, true);
+        appliquerValidationNumerique(txtQuantiteStock, false);
+        appliquerValidationNumerique(txtQuantiteMin, false);
     }
 
     public void setProduit(Produit p) {
         this.produit = p;
         if (p != null) {
-            lblTitre.setText("Modifier le Produit");
             txtNom.setText(p.getNom());
+            cmbCategorie.setValue(p.getCategorie());
+            cmbFournisseur.setValue(p.getFournisseur());
             txtPrix.setText(String.valueOf(p.getPrix()));
             txtPrixPromo.setText(p.getPrixPromo() != null ? String.valueOf(p.getPrixPromo()) : "");
             txtQuantiteStock.setText(String.valueOf(p.getQuantiteStock()));
             txtQuantiteMin.setText(String.valueOf(p.getQuantiteMin()));
-            cmbCategorie.setValue(p.getCategorie());
-            cmbFournisseur.setValue(p.getFournisseur());
-        } else {
-            lblTitre.setText("Nouveau Produit");
-            this.produit = new Produit();
         }
     }
 
-    public boolean estConfirme() { return confirme; }
-    public Produit getProduit() { return produit; }
+    private void appliquerValidationNumerique(TextField textField, boolean autoriserDecimal) {
+        if (textField == null) return;
+        textField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue == null) return;
+            String regex = autoriserDecimal ? "\\d*(\\.\\d*)?" : "\\d*";
+            if (!newValue.matches(regex)) {
+                textField.setText(oldValue);
+            }
+        });
+    }
 
-    @FXML
-    private void enregistrer() {
+    public boolean enregistrer() {
+        if (lblErreur != null) lblErreur.setText("");
+
+        String nom = txtNom.getText().trim();
+        Categorie categorie = cmbCategorie.getValue();
+        Fournisseur fournisseur = cmbFournisseur.getValue();
+
+        // Valider la présence des champs requis et sélection BDD
+        if (nom.isEmpty() || categorie == null || fournisseur == null ||
+                txtPrix.getText().trim().isEmpty() ||
+                txtQuantiteStock.getText().trim().isEmpty() ||
+                txtQuantiteMin.getText().trim().isEmpty()) {
+            afficherErreur("Veuillez remplir tous les champs obligatoires.");
+            return false;
+        }
+
+        // Valider du nom
+        if (nom.length() < 2) {
+            afficherErreur("Le nom du produit doit contenir au moins 2 caractères.");
+            return false;
+        }
+
         try {
-            if (txtNom.getText().trim().isEmpty()) {
-                lblErreur.setText("Le nom est obligatoire.");
-                return;
+            double prix = Double.parseDouble(txtPrix.getText().trim());
+            int quantiteStock = Integer.parseInt(txtQuantiteStock.getText().trim());
+            int quantiteMin = Integer.parseInt(txtQuantiteMin.getText().trim());
+
+            // Valider du prix
+            if (prix <= 0) {
+                afficherErreur("Le prix doit être strictement supérieur à 0.");
+                return false;
             }
 
-            produit.setNom(txtNom.getText().trim());
-            produit.setPrix(Double.parseDouble(txtPrix.getText().trim()));
+            // Valider des quantités
+            if (quantiteStock < 0 || quantiteMin < 0) {
+                afficherErreur("Les quantités doivent être supérieures ou égales à 0.");
+                return false;
+            }
 
-            String promoStr = txtPrixPromo.getText().trim();
-            produit.setPrixPromo(promoStr.isEmpty() ? null : Double.parseDouble(promoStr));
+            // Valider du prix promo
+            Double prixPromo = null;
+            String strPrixPromo = txtPrixPromo.getText().trim();
+            if (!strPrixPromo.isEmpty()) {
+                prixPromo = Double.parseDouble(strPrixPromo);
+                if (prixPromo <= 0) {
+                    afficherErreur("Le prix promo doit être strictement supérieur à 0.");
+                    return false;
+                }
+                if (prixPromo >= prix) {
+                    afficherErreur("Le prix promo doit être strictement inférieur au prix normal.");
+                    return false;
+                }
+            }
 
-            produit.setQuantiteStock(Integer.parseInt(txtQuantiteStock.getText().trim()));
-            produit.setQuantiteMin(Integer.parseInt(txtQuantiteMin.getText().trim()));
-            produit.setCategorie(cmbCategorie.getValue());
-            produit.setFournisseur(cmbFournisseur.getValue());
+            if (produit == null) {
+                produit = new Produit();
+            }
 
-            confirme = true;
-            fermer();
+            produit.setNom(nom);
+            produit.setCategorie(categorie);
+            produit.setFournisseur(fournisseur);
+            produit.setPrix(prix);
+            produit.setPrixPromo(prixPromo);
+            produit.setQuantiteStock(quantiteStock);
+            produit.setQuantiteMin(quantiteMin);
+
+            produitService.save(produit);
+            return true;
+
         } catch (NumberFormatException e) {
-            lblErreur.setText("Format numérique invalide pour le prix ou les quantités.");
+            afficherErreur("Veuillez saisir des valeurs numériques valides.");
+            return false;
+        } catch (Exception e) {
+            afficherErreur(e.getMessage());
+            return false;
         }
     }
 
-    @FXML
-    private void annuler() {
-        fermer();
-    }
-
-    private void fermer() {
-        Stage stage = (Stage) txtNom.getScene().getWindow();
-        stage.close();
+    private void afficherErreur(String message) {
+        if (lblErreur != null) {
+            lblErreur.setText(message);
+        }
     }
 }
